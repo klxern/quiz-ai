@@ -1,0 +1,20 @@
+name: Quiz AI Cloud Smoke
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/cloud-smoke.mjs'
+      - '.github/workflows/cloud-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/cloud-smoke.mjs
