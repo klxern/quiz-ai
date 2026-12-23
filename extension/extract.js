@@ -3,7 +3,7 @@
 const normalize=s=>String(s||"").replace(/\s+/g," ").trim();
 const visible=el=>{if(!el||!el.getBoundingClientRect)return false;const r=el.getBoundingClientRect();const st=getComputedStyle(el);return r.width>0&&r.height>0&&st.display!=="none"&&st.visibility!=="hidden"&&Number(st.opacity)!==0};
 function extract(doc=document){const all=Array.from(doc.querySelectorAll("h1,h2,h3,[data-testid*='question'],[class*='question'],button,[role='button']"))
-.filter(visible).map(el=>({tag:el.tagName.toLowerCase(),text:normalize(el.innerText||el.textContent),question:/question/i.test(el.getAttribute("data-testid")||"")+" "+(el.className||""),button:el.matches("button,[role='button']")})).filter(e=>e.text.length>=2&&e.text.length<350);
+.filter(visible).map(el=>({tag:el.tagName.toLowerCase(),text:normalize(el.innerText||el.textContent),question:/question/i.test(el.getAttribute("data-testid")||"")+" "+(el.className||""),button:el.matches("button,[role='button']")})).filter(e=>e.text.length>=(e.button?1:2)&&e.text.length<350);
 const questionCandidates=all.filter(e=>e.tag==="h1"||e.tag==="h2"||e.tag==="h3"||e.question.includes("true")||/[?？]$/.test(e.text));
 const question=questionCandidates.sort((a,b)=>(/[?？]$/.test(b.text)?3:0)-(/[?？]$/.test(a.text)?3:0))[0]?.text||"";
 const ignored=/^(submit|next|continue|leave|join|settings|skip|confirm|answer|correct|incorrect|close|fullscreen|退出|提交|下一题)$/i;
