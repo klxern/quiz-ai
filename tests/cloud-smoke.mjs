@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+const url=process.env.QUIZ_API_URL||"https://rogsoxzlcgdzvawoljfo.supabase.co/functions/v1/quiz-api";
+const post=async body=>{const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});const data=await res.json();if(!res.ok)throw Error(JSON.stringify({code:res.status,data}));return data};
+const questions=[{question:"What is 7 + 5?",options:["11","12","13","10"],correctIndex:1,explanation:"7 + 5 = 12"},{question:"What is 3 × 4?",options:["10","11","12","14"],correctIndex:2,explanation:"3 × 4 = 12"}];
+const host=await post({action:"create",questions});assert.match(host.pin,/^\d{6}$/);assert.ok(host.hostToken);
+console.log("PASS: create room",host.pin);
+const join=await post({action:"join",pin:host.pin,nickname:"SmokeTest"});assert.ok(join.playerToken);console.log("PASS: join room");
+const player={pin:host.pin,playerId:join.playerId,playerToken:join.playerToken};
+const current=await post({action:"state",...player});assert.equal(current.session.status,"waiting");assert.equal(current.session.question,null);assert.equal(JSON.stringify(current).includes("correctIndex"),false);console.log("PASS: waiting and answer not leaked");
+await post({action:"start",pin:host.pin,hostToken:host.hostToken});
+const question=await post({action:"state",...player});assert.equal(question.session.question.question,questions[0].question);assert.equal(JSON.stringify(question).includes("correctIndex"),false);console.log("PASS: started, public question only");
+const ai=await post({action:"analyze",...player});assert.equal(ai.choice,1);console.log("PASS: local answer analysis");
+const answer=await post({action:"answer",...player,chosenIndex:ai.choice});assert.equal(answer.score,1000);assert.equal(answer.answer.correct,true);console.log("PASS: submit and score");
+await post({action:"next",pin:host.pin,hostToken:host.hostToken});
+const q2=await post({action:"state",...player});assert.equal(q2.session.question.question,questions[1].question);
+const ai2=await post({action:"analyze",...player});assert.equal(ai2.choice,2);
+const ans2=await post({action:"answer",...player,chosenIndex:ai2.choice});assert.equal(ans2.score,2000);
+await post({action:"next",pin:host.pin,hostToken:host.hostToken});const end=await post({action:"state",...player});assert.equal(end.session.status,"finished");console.log("PASS: game finished, final score",end.score);
