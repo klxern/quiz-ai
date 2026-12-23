@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test extension/tests/extract.test.cjs
+      - run: node --test extension/tests/extract.test.cjs tests/ai-lab.test.mjs
       - run: node --check api/room.js
       - run: node --check api/analyze.js
       - run: node --check extension/content.js
