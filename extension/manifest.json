@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Quiz AI Visible-Question Helper",
+  "version": "0.1.0",
+  "description": "Analyze visible quiz questions for practice. Does not join or submit to Kahoot.",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://kahoot.it/*",
+    "https://play.kahoot.it/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://kahoot.it/*",
+        "https://play.kahoot.it/*"
+      ],
+      "js": [
+        "extract.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Quiz AI Helper"
+  }
+}
