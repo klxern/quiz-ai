@@ -1,0 +1,5 @@
+const config=()=>{const url=process.env.SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!url||!key)throw Error("Missing Supabase environment variables");return {url:url.replace(/\/$/,""),key}};
+export async function db(table,method="GET",query="",body=null){const {url,key}=config();const r=await fetch(url+"/rest/v1/"+table+(query?"?"+query:""),{method,headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=representation"},...(body===null?{}:{body:JSON.stringify(body)})});if(!r.ok)throw Error("Database "+r.status+": "+(await r.text()).slice(0,150));return r.status===204?[]:r.json()}
+export async function findRoom(pin){return (await db("quiz_rooms","GET","pin=eq."+encodeURIComponent(pin)+"&select=*"))[0]||null}
+export async function findPlayer(room,id){if(typeof id!=="string"||!/^[a-f0-9-]{36}$/i.test(id))return null;return (await db("quiz_players","GET","room_id=eq."+room.id+"&id=eq."+id+"&select=*"))[0]||null}
+export async function playersFor(room){return db("quiz_players","GET","room_id=eq."+room.id+"&select=nickname,score&order=created_at.asc&limit=100")}
