@@ -1,0 +1,11 @@
+create extension if not exists pgcrypto;
+create table public.quiz_rooms(id uuid primary key default gen_random_uuid(),pin text unique not null check(pin ~ '^[0-9]{6}$'),host_hash text not null,questions jsonb not null,status text not null default 'waiting' check(status in('waiting','active','finished')),current_index integer not null default 0,created_at timestamptz not null default now());
+create table public.quiz_players(id uuid primary key default gen_random_uuid(),room_id uuid not null references public.quiz_rooms(id) on delete cascade,nickname text not null,token_hash text not null,score integer not null default 0,created_at timestamptz not null default now(),unique(room_id,nickname));
+create table public.quiz_answers(player_id uuid not null references public.quiz_players(id) on delete cascade,question_index integer not null,chosen_index integer not null check(chosen_index between 0 and 3),correct boolean not null,correct_index integer not null check(correct_index between 0 and 3),explanation text not null default '',created_at timestamptz not null default now(),primary key(player_id,question_index));
+create table public.quiz_ai_calls(player_id uuid not null references public.quiz_players(id) on delete cascade,question_index integer not null,choice integer check(choice between 0 and 3),created_at timestamptz not null default now(),primary key(player_id,question_index));
+alter table public.quiz_rooms enable row level security;
+alter table public.quiz_players enable row level security;
+alter table public.quiz_answers enable row level security;
+alter table public.quiz_ai_calls enable row level security;
+revoke all on public.quiz_rooms,public.quiz_players,public.quiz_answers,public.quiz_ai_calls from anon,authenticated;
+grant select,insert,update,delete on public.quiz_rooms,public.quiz_players,public.quiz_answers,public.quiz_ai_calls to service_role;
